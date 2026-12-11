@@ -11,7 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
+        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        // Webhook Midtrans tidak membawa token CSRF; keasliannya dicek lewat signature_key.
+        $middleware->validateCsrfTokens(except: ['pembayaran-notifikasi']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
