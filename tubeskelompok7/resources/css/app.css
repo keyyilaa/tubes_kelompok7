@@ -1,11 +1,77 @@
 @import 'tailwindcss';
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../../app/**/*.php';
+/* Warna badge status dipilih dinamis (badge-{{ $tone }}), jadi didaftarkan eksplisit. */
+@source inline('badge-green badge-amber badge-red badge-gray');
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Playfair Display', ui-serif, Georgia, serif;
+
+    --color-page: #e4e9e6;
+    --color-ink: #0b2e22;      /* hijau tua utama */
+    --color-ink-2: #0d3a2b;
+    --color-accent: #0a6b4b;   /* teks hijau aksen */
+    --color-muted: #5c6f66;
+    --color-soft: #f1f4f2;     /* latar baris abu-abu */
+    --color-mint: #e3f0e8;
+    --color-line: #dbe3de;
+    --color-leaf: #2a9961;
+    --color-leaf-2: #6fd08f;
+    --color-amber-bg: #fbedd6;
+    --color-amber-ink: #9e610d;
+    --color-rose-bg: #f9e1e0;
+    --color-rose-ink: #c2413a;
+
+    --radius-card: 36px;
 }
+
+@layer base {
+    html { -webkit-font-smoothing: antialiased; }
+    body { @apply bg-page text-ink font-sans; }
+    [x-cloak] { display: none !important; }
+}
+
+@utility card { @apply rounded-[28px] bg-white p-6 md:rounded-[36px] md:p-10; }
+@utility card-dark { @apply rounded-[28px] p-6 text-white md:rounded-[36px] md:p-9; background: linear-gradient(160deg, #06281c 0%, #0f4230 100%); }
+@utility eyebrow { @apply text-xs font-semibold text-accent; }
+@utility h-step { @apply font-serif text-3xl leading-tight md:text-[34px]; }
+@utility h-card { @apply font-serif text-2xl leading-tight md:text-[30px]; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-dark { @apply btn bg-ink text-white hover:bg-ink-2 hover:shadow-lg hover:shadow-ink/20 active:scale-[.98]; }
+@utility btn-light { @apply btn bg-white text-ink hover:bg-mint active:scale-[.98]; }
+@utility btn-outline { @apply btn border-[1.5px] border-ink bg-white text-ink hover:bg-soft active:scale-[.98]; }
+@utility btn-soft { @apply btn bg-soft text-ink hover:bg-mint; }
+@utility link { @apply text-sm font-semibold text-accent underline underline-offset-4 hover:text-ink; }
+@utility chip { @apply inline-flex cursor-pointer items-center rounded-full bg-soft px-4 py-2 text-xs font-medium text-ink transition hover:bg-mint; }
+@utility chip-on { @apply bg-ink text-white hover:bg-ink; }
+@utility badge { @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold; }
+@utility badge-green { @apply badge bg-mint text-accent; }
+@utility badge-amber { @apply badge bg-amber-bg text-amber-ink; }
+@utility badge-red { @apply badge bg-rose-bg text-rose-ink; }
+@utility badge-gray { @apply badge bg-soft text-muted; }
+@utility label { @apply mb-2 block text-xs font-medium text-muted; }
+@utility input { @apply w-full rounded-2xl border border-line bg-soft px-4 py-3.5 text-sm text-ink placeholder:text-muted/70 transition outline-none focus:border-leaf focus:bg-white focus:ring-4 focus:ring-leaf/15; }
+@utility input-error { @apply border-rose-ink focus:border-rose-ink focus:ring-rose-ink/15; }
+@utility error { @apply mt-1.5 text-xs font-medium text-rose-ink; }
+@utility row { @apply flex items-center justify-between gap-4 rounded-2xl bg-soft px-4 py-3.5 text-sm; }
+@utility icon-badge { @apply grid size-11 shrink-0 place-items-center rounded-full text-white; background: linear-gradient(160deg, #2a9961, #0a6b4b); }
+
+/* Animasi kecil: muncul perlahan saat halaman dibuka */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.reveal { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+.reveal-2 { animation-delay: .08s; } .reveal-3 { animation-delay: .16s; } .reveal-4 { animation-delay: .24s; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes bar { from { width: 0; } to { width: 100%; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+.pop { animation: pop .45s cubic-bezier(.2,.8,.3,1.2) both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }

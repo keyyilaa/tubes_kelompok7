@@ -13,5 +13,10 @@
         "laravel-vite-plugin": "^2.0.0",
         "tailwindcss": "^4.0.0",
         "vite": "^7.0.7"
+    },
+    "dependencies": {
+        "@fontsource/playfair-display": "^5.3.1",
+        "@fontsource/plus-jakarta-sans": "^5.3.1",
+        "alpinejs": "^3.17.6"
     }
 }

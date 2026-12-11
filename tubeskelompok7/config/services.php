@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Pembayaran tiket. Kosongkan MIDTRANS_SERVER_KEY untuk memakai mode simulasi.
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'production' => env('MIDTRANS_PRODUCTION', false),
+    ],
+
 ];
