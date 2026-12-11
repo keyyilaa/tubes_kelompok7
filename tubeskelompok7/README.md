@@ -23,16 +23,19 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS 4, dan Alpine.js, mengikuti desa
 - Kelola keluhan: filter status, balas, dan ubah status.
 - Kelola peta denah: tambah, ubah, dan hapus titik lokasi dengan klik di peta.
 
-## Menjalankan di komputer sendiri
+## Menjalankan di komputer sendiri (XAMPP + MySQL)
 
-Kebutuhan: PHP 8.2+, Composer, Node.js 20+.
+Kebutuhan: **XAMPP** (untuk MySQL), **PHP 8.2+** (XAMPP versi 8.2 ke atas sudah menyertakannya), **Composer**, dan **Node.js 20+**.
+
+1. Buka **XAMPP Control Panel**, lalu klik **Start** pada **MySQL** (dan **Apache** bila ingin membuka phpMyAdmin).
+2. Buka http://localhost/phpmyadmin, klik **New**, buat database bernama **`kemambanggo`** (collation `utf8mb4_unicode_ci`).
+3. Di terminal VS Code:
 
 ```bash
 cd tubeskelompok7
 composer install
-cp .env.example .env
+copy .env.example .env               # Mac/Linux: cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite        # Windows: buat file kosong database/database.sqlite
 php artisan migrate --seed
 php artisan storage:link
 npm install
@@ -40,13 +43,31 @@ npm run build
 php artisan serve
 ```
 
-Buka http://127.0.0.1:8000. Untuk pengembangan, ganti dua perintah terakhir dengan `composer run dev` (server dan Vite jalan bersama).
+4. Buka http://127.0.0.1:8000.
+
+Pengaturan database ada di `.env` dan sudah disesuaikan untuk XAMPP bawaan:
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=kemambanggo
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Kalau MySQL XAMPP kamu memakai kata sandi atau port lain, ubah `DB_PASSWORD` atau `DB_PORT`. Untuk mengisi ulang data contoh dari awal: `php artisan migrate:fresh --seed` (semua data akan terhapus).
+
+Untuk pengembangan, ganti dua perintah terakhir dengan `composer run dev` (server dan Vite jalan bersama).
 
 **Akun admin bawaan:** `admin@kemambang.id` / `kemambang123`. Ganti kata sandinya sebelum dipakai sungguhan.
 
 Data contoh dari seeder: tiket `KMB-4821` untuk hari ini (bisa dicoba di halaman check-in), 5 keluhan, 3 pengumuman, 5 titik peta, dan penjualan 7 hari terakhir.
 
-Mau pakai MySQL? Ubah `DB_CONNECTION=mysql` beserta `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
+Masalah umum:
+- `SQLSTATE[HY000] [2002]`: MySQL di XAMPP belum dinyalakan.
+- `Unknown database 'kemambanggo'`: database belum dibuat di phpMyAdmin.
+- `could not find driver`: aktifkan `extension=pdo_mysql` di `php.ini` (XAMPP: tombol **Config** di baris Apache, pilih `php.ini`).
 
 ## Pembayaran
 
