@@ -14,10 +14,10 @@
     {{-- Layanan --}}
     @php
         $services = [
-            ['Pemesanan Tiket', 'Pesan dan bayar online, kode tiket langsung terbit.', 'gerbang.jpg', route('tickets.create'), 'Tiket'],
-            ['Pelayanan Informasi', 'Jam buka, harga, fasilitas, dan pengumuman terbaru.', 'tulisan-mas-kemambang.jpg', route('info'), 'Informasi'],
-            ['Keluhan Pelanggan', 'Sampaikan keluhan dan pantau statusnya.', 'pendopo-joglo.jpg', route('complaints.create'), 'Keluhan'],
-            ['Peta Denah', 'Temukan wahana dan fasilitas dengan mudah.', 'jalan-merah.jpg', route('map'), 'Peta'],
+            ['Pemesanan Tiket', 'Pesan dan bayar online, kode tiket langsung terbit.', 'ticket', 'bg-[#dcefe3] text-[#0a6b4b]', route('tickets.create'), 'Tiket'],
+            ['Pelayanan Informasi', 'Jam buka, harga, fasilitas, dan pengumuman terbaru.', 'info', 'bg-amber-bg text-amber-ink', route('info'), 'Informasi'],
+            ['Keluhan Pelanggan', 'Sampaikan keluhan dan pantau statusnya.', 'chat', 'bg-rose-bg text-rose-ink', route('complaints.create'), 'Keluhan'],
+            ['Peta Denah', 'Temukan wahana dan fasilitas dengan mudah.', 'pin', 'bg-[#dde9f3] text-[#2b5f86]', route('map'), 'Peta'],
         ];
     @endphp
     <section id="layanan" class="card scroll-mt-6">
@@ -28,15 +28,21 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 @foreach ($services as $i => $s)
-                    <a href="{{ $s[3] }}" @class(['chip', 'chip-on' => $i === 0])>{{ $s[4] }}</a>
+                    <a href="{{ $s[4] }}" @class(['chip', 'chip-on' => $i === 0])>{{ $s[5] }}</a>
                 @endforeach
             </div>
         </div>
         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ($services as $i => [$name, $desc, $img, $href])
+            @foreach ($services as $i => [$name, $desc, $icon, $tone, $href])
                 <a href="{{ $href }}" class="group reveal reveal-{{ $i + 1 }}">
-                    <div class="overflow-hidden rounded-3xl">
-                        <img src="{{ asset('images/'.$img) }}" alt="{{ $name }}" loading="lazy" class="aspect-[16/11] w-full object-cover transition duration-500 group-hover:scale-105">
+                    <div class="relative grid aspect-[16/11] place-items-center overflow-hidden rounded-3xl {{ $tone }}">
+                        <span class="absolute top-4 right-4 grid size-9 place-items-center rounded-full bg-white transition duration-300 group-hover:rotate-45">
+                            <x-icon name="arrow-up-right" class="size-4" />
+                        </span>
+                        <span class="absolute bottom-3 left-5 font-serif text-sm opacity-60">0{{ $i + 1 }}</span>
+                        <span class="grid size-28 place-items-center rounded-full bg-white/65 transition duration-500 group-hover:scale-110">
+                            <x-icon :name="$icon" class="size-12" />
+                        </span>
                     </div>
                     <h3 class="mt-4 font-serif text-2xl group-hover:text-accent">{{ $name }}</h3>
                     <p class="mt-1 text-xs text-muted">{{ $desc }}</p>

@@ -23,6 +23,7 @@ $paths = [
     'check' => '<path d="m5 12 5 5L20 7"/>',
     'x' => '<path d="M6 6l12 12M18 6 6 18"/>',
     'star' => '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/>',
+    'arrow-up-right' => '<path d="M7 17 17 7M9 7h8v8"/>',
     'expand' => '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
     'chart' => '<path d="M6 20V14M12 20V8M18 20V4"/>',
     'download' => '<path d="M12 4v12M6 11l6 6 6-6M4 20h16"/>',
