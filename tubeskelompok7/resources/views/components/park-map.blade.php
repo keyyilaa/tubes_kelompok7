@@ -74,6 +74,7 @@
     @pointermove="movePan($event)"
     @pointerup="endPan()"
     @pointercancel="endPan()"
+    @dragstart.prevent
     :style="zoom > 1 ? { cursor: dragging ? 'grabbing' : 'grab' } : {}"
     {{ $attributes->merge(['class' => 'relative touch-none overflow-hidden rounded-3xl bg-mint']) }}
 >
@@ -82,7 +83,9 @@
             src="{{ asset('images/peta-kemambang.jpg') }}"
             alt="Peta Denah Taman Mas Kemambang"
             class="size-full object-cover select-none"
+            style="-webkit-user-drag: none; user-drag: none;"
             draggable="false"
+            @dragstart.prevent
         >
     </div>
 
