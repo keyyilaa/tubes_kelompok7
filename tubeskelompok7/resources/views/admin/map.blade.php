@@ -4,8 +4,13 @@
                    blank: { id: null, name: '', label: '', category: 'fasilitas', icon: 'pin', note: '', x: 50, y: 50 },
                    edit(p) { this.form = { ...p }; this.mode = 'geser' },
                    add() { this.form = { ...this.blank }; this.mode = 'tambah' },
-                   place(e) { if (this.mode === 'pilih' || !this.form) return; const r = e.currentTarget.getBoundingClientRect();
-                       this.form.x = Math.round((e.clientX - r.left) / r.width * 1000) / 10; this.form.y = Math.round((e.clientY - r.top) / r.height * 1000) / 10 } }">
+                   place(e) { if (e.currentTarget.dataset.suppressClick === 'true') { e.currentTarget.dataset.suppressClick = 'false'; return }
+                       if (this.mode === 'pilih' || !this.form) return; const r = e.currentTarget.getBoundingClientRect();
+                       const zoom = Number(e.currentTarget.dataset.zoom || 1);
+                       const panX = Number(e.currentTarget.dataset.panX || 0);
+                       const panY = Number(e.currentTarget.dataset.panY || 0);
+                       this.form.x = Math.round((((e.clientX - r.left - r.width / 2 - panX) / zoom + r.width / 2) / r.width) * 1000) / 10;
+                       this.form.y = Math.round((((e.clientY - r.top - r.height / 2 - panY) / zoom + r.height / 2) / r.height) * 1000) / 10 } }">
         <section class="h-fit rounded-[28px] bg-white p-7 md:rounded-[36px]">
             <div class="flex items-center justify-between"><h2 class="h-card">Titik Lokasi</h2>
                 <button type="button" @click="add()" class="btn-dark py-2.5"><x-icon name="plus" class="size-4" /> Titik</button></div>
@@ -47,17 +52,19 @@
 
         <section class="rounded-[28px] bg-white p-3 md:rounded-[36px]">
             <x-park-map :points="$points" class="aspect-[4/3] w-full" x-bind:class="mode !== 'pilih' && form ? 'cursor-crosshair' : ''" @click="place($event)">
-                <div class="absolute top-4 left-4 z-10 flex gap-1 rounded-full bg-white p-1 shadow" @click.stop>
-                    <button type="button" @click="mode = 'pilih'; form = null" class="chip px-4 py-2" :class="mode === 'pilih' && 'chip-on'">Pilih</button>
-                    <button type="button" @click="add()" class="chip px-4 py-2" :class="mode === 'tambah' && 'chip-on'">Tambah pin</button>
-                    <button type="button" @click="form && (mode = 'geser')" class="chip px-4 py-2" :class="mode === 'geser' && 'chip-on'" title="Pilih titik dulu (ikon pensil)">Geser</button>
-                </div>
+                <x-slot:controls>
+                    <div class="absolute top-4 left-4 z-20 flex gap-1 rounded-full bg-white p-1 shadow" data-map-control @click.stop @pointerdown.stop>
+                        <button type="button" @click="mode = 'pilih'; form = null" class="chip px-4 py-2" :class="mode === 'pilih' && 'chip-on'">Pilih</button>
+                        <button type="button" @click="add()" class="chip px-4 py-2" :class="mode === 'tambah' && 'chip-on'">Tambah pin</button>
+                        <button type="button" @click="form && (mode = 'geser')" class="chip px-4 py-2" :class="mode === 'geser' && 'chip-on'" title="Pilih titik dulu (ikon pensil)">Geser</button>
+                    </div>
+                </x-slot:controls>
                 @foreach ($points as $p)
                     <x-map-pin :point="$p" x-show="!form || form.id !== {{ $p->id }}" />
                 @endforeach
                 <template x-if="form">
                     <span class="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-ink py-1 pr-3.5 pl-1 text-xs font-semibold whitespace-nowrap text-white shadow-lg ring-4 ring-leaf/40"
-                          :style="`left:${form.x}%;top:${form.y}%`"><span class="grid size-8 place-items-center rounded-full bg-leaf"><x-icon name="pin" class="size-4" /></span><span x-text="form.label || form.name || 'Titik baru'"></span></span>
+                          :style="position(form.x, form.y)"><span class="grid size-8 place-items-center rounded-full bg-leaf"><x-icon name="pin" class="size-4" /></span><span x-text="form.label || form.name || 'Titik baru'"></span></span>
                 </template>
             </x-park-map>
         </section>
