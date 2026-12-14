@@ -26,7 +26,7 @@
                 <div>
                     <label class="label" for="location">Lokasi di taman</label>
                     <input id="location" name="location" value="{{ old('location') }}" list="lokasi" placeholder="Contoh: Area Taman Apung" @class(['input', 'input-error' => $errors->has('location')])>
-                    <datalist id="lokasi">@foreach (\App\Models\MapPoint::pluck('name') as $n)<option value="{{ $n }}">@endforeach<option value="Area Taman Apung"></datalist>
+                    <datalist id="lokasi">@if (Route::has('map')) @foreach (\App\Models\MapPoint::pluck('name') as $n)<option value="{{ $n }}">@endforeach @endif<option value="Area Taman Apung"></datalist>
                     @error('location')<p class="error">{{ $message }}</p>@enderror
                 </div>
             </div>

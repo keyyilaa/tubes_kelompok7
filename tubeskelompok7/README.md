@@ -3,47 +3,57 @@
 Website pemesanan tiket dan layanan pengunjung Taman Mas Kemambang, Purwokerto.
 Dibangun dengan Laravel 12, Blade, Tailwind CSS 4, dan Alpine.js, mengikuti desain Figma KemambangGo.
 
-## Fitur
+## Pembagian fitur
 
-**Pengunjung**
-- Beranda, Informasi Taman (jam buka, harga, fasilitas, aturan, pengumuman, FAQ), dan Peta Denah dengan pencarian.
-- Pemesanan tiket: pilih tanggal (7 hari ke depan), jumlah dewasa/anak, data pemesan, dengan kuota harian.
-- Pembayaran dengan batas waktu 15 menit:
-  - **QRIS**
-  - **E-Wallet**: GoPay, OVO, DANA, ShopeePay, LinkAja
-  - **Virtual Account**: BCA, BNI, BRI, Mandiri, Permata, BSI
-  - Bisa ganti metode, batalkan, cek status (otomatis tiap 5 detik), dan bayar ulang jika kedaluwarsa.
-- Kode tiket `KMB-xxxx` beserta QR code setelah lunas.
-- Keluhan pelanggan dengan foto; status dan balasan pengelola bisa dipantau.
+Kode dibagi menjadi **fondasi** dan **empat fitur**. Tiap fitur hanya *menambah* file baru,
+jadi fitur bisa dipasang satu per satu tanpa mengubah file milik fitur lain.
 
-**Admin** (`/admin`)
-- Dashboard: pendapatan, tiket terjual, pengunjung masuk, keluhan baru, grafik 7 hari, transaksi terbaru.
-- Tiket: check-in dengan kode (sekali pakai, hanya di tanggal kunjungan), pengaturan harga dan kuota harian.
-- Kelola informasi umum, fasilitas, dan pengumuman.
-- Kelola keluhan: filter status, balas, dan ubah status.
-- Kelola peta denah: tambah, ubah, dan hapus titik lokasi dengan klik di peta.
+| Bagian | Isi | Catatan |
+|---|---|---|
+| **0. Fondasi** | Beranda, layout, navbar, footer, login admin, kerangka dashboard, pengaturan umum, gaya (CSS) | Dipasang pertama |
+| **1. Penjualan Tiket** | Pesan tiket, pembayaran (QRIS, e-wallet, VA), kode tiket + QR, check-in admin | [docs/fitur/1-penjualan-tiket.md](docs/fitur/1-penjualan-tiket.md) |
+| **2. Pelayanan Informasi** | Halaman informasi, fasilitas, pengumuman, kelola informasi | [docs/fitur/2-pelayanan-informasi.md](docs/fitur/2-pelayanan-informasi.md) |
+| **3. Keluhan Pelanggan** | Kirim keluhan + foto, pantau status, admin membalas | [docs/fitur/3-keluhan-pelanggan.md](docs/fitur/3-keluhan-pelanggan.md) |
+| **4. Peta Denah** | Peta satelit dengan zoom, titik wahana/fasilitas, kelola peta | [docs/fitur/4-peta-denah.md](docs/fitur/4-peta-denah.md) |
+
+### Bagaimana fitur tersambung otomatis
+
+Fondasi mencari file milik fitur di folder-folder berikut, jadi tidak ada file fondasi yang perlu diubah saat fitur ditambahkan:
+
+| Folder | Dimuat oleh | Gunanya |
+|---|---|---|
+| `routes/fitur/*.php` | `routes/web.php` | URL pengunjung dan admin milik fitur |
+| `app/Providers/Fitur/*.php` | `AppServiceProvider` | Pengaturan fitur (gateway pembayaran, batas permintaan) |
+| `database/seeders/Fitur/*.php` | `DatabaseSeeder` | Data contoh fitur |
+| `resources/views/admin/dashboard/statistik/*.blade.php` | Dashboard admin | Kartu angka di baris atas |
+| `resources/views/admin/dashboard/panel/*.blade.php` | Dashboard admin | Panel di bawahnya |
+
+Menu navbar, footer, kartu layanan di Beranda, menu admin, dan tombol seperti "Pesan Tiket" hanya tampil
+bila route fiturnya ada (`Route::has(...)`). Contoh: sebelum fitur tiket dipasang, tombol "Pesan Tiket" tidak muncul.
+
+**Aturan untuk anggota kelompok:** ubah file milik fiturmu sendiri sesukamu (daftar filenya ada di `docs/fitur/`).
+Kalau perlu mengubah file fondasi (misalnya `resources/css/app.css` atau navbar), bicarakan dulu dengan kelompok
+karena file itu dipakai semua fitur.
 
 ## Menjalankan di komputer sendiri (XAMPP + MySQL)
 
 Kebutuhan: **XAMPP** (untuk MySQL), **PHP 8.2+** (XAMPP versi 8.2 ke atas sudah menyertakannya), **Composer**, dan **Node.js 20+**.
 
-1. Buka **XAMPP Control Panel**, lalu klik **Start** pada **MySQL** (dan **Apache** bila ingin membuka phpMyAdmin).
-2. Buka http://localhost/phpmyadmin, klik **New**, buat database bernama **`kemambanggo`** (collation `utf8mb4_unicode_ci`).
-3. Di terminal VS Code:
+1. Buka **XAMPP Control Panel**, lalu klik **Start** pada **MySQL**.
+2. Di terminal VS Code, di folder repo:
 
 ```bash
-cd tubeskelompok7
 composer install
 copy .env.example .env               # Mac/Linux: cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed
+php artisan migrate --seed           # jawab "yes" bila ditanya membuat database kemambanggo
 php artisan storage:link
 npm install
 npm run build
 php artisan serve
 ```
 
-4. Buka http://127.0.0.1:8000.
+3. Buka http://127.0.0.1:8000.
 
 Pengaturan database ada di `.env` dan sudah disesuaikan untuk XAMPP bawaan:
 
@@ -56,18 +66,22 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Kalau MySQL XAMPP kamu memakai kata sandi atau port lain, ubah `DB_PASSWORD` atau `DB_PORT`. Untuk mengisi ulang data contoh dari awal: `php artisan migrate:fresh --seed` (semua data akan terhapus).
+**Setiap kali ada fitur baru masuk** (setelah `git pull`):
 
-Untuk pengembangan, ganti dua perintah terakhir dengan `composer run dev` (server dan Vite jalan bersama).
+```bash
+composer dump-autoload
+php artisan migrate:fresh --seed     # membuat ulang tabel + data contoh (data lama terhapus)
+npm run build
+```
 
 **Akun admin bawaan:** `admin@kemambang.id` / `kemambang123`. Ganti kata sandinya sebelum dipakai sungguhan.
 
-Data contoh dari seeder: tiket `KMB-4821` untuk hari ini (bisa dicoba di halaman check-in), 5 keluhan, 3 pengumuman, 5 titik peta, dan penjualan 7 hari terakhir.
-
 Masalah umum:
 - `SQLSTATE[HY000] [2002]`: MySQL di XAMPP belum dinyalakan.
-- `Unknown database 'kemambanggo'`: database belum dibuat di phpMyAdmin.
+- `Unknown database 'kemambanggo'`: jalankan `php artisan migrate` dan jawab `yes`, atau buat database di phpMyAdmin.
 - `could not find driver`: aktifkan `extension=pdo_mysql` di `php.ini` (XAMPP: tombol **Config** di baris Apache, pilih `php.ini`).
+- `Table ... already exists`: jalankan `php artisan migrate:fresh --seed`.
+- Tampilan berantakan atau warna tidak muncul: jalankan `npm run build`.
 
 ## Pembayaran
 
@@ -89,17 +103,8 @@ Catatan: Midtrans Core API tidak punya jalur langsung untuk OVO, DANA, dan LinkA
 ## Tes
 
 ```bash
-php artisan test
+php artisan test                      # semua tes
+php artisan test --filter=TiketTest   # hanya tes satu fitur
 ```
 
-## Struktur penting
-
-| Lokasi | Isi |
-|---|---|
-| `routes/web.php` | Semua URL pengunjung dan admin |
-| `app/Http/Controllers` | Controller pengunjung; `Admin/` untuk panel admin |
-| `app/Services/Payment` | Daftar metode bayar, gateway simulasi, dan gateway Midtrans |
-| `app/Models` | `TicketOrder`, `Complaint`, `Announcement`, `MapPoint`, `Setting` |
-| `resources/views` | Tampilan Blade (`pages`, `tickets`, `payment`, `complaints`, `admin`, `components`) |
-| `resources/css/app.css` | Warna, font, dan komponen gaya sesuai desain |
-| `public/images` | Foto-foto taman |
+Tiap fitur membawa file tesnya sendiri di `tests/Feature/`.

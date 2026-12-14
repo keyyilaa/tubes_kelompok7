@@ -7,7 +7,8 @@ use App\Models\TicketOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class TicketPaymentTest extends TestCase
+/** FITUR 1: Penjualan Tiket */
+class TiketTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -21,11 +22,24 @@ class TicketPaymentTest extends TestCase
         return TicketOrder::query()->latest('id')->firstOrFail();
     }
 
-    public function test_public_pages_load(): void
+    private function paidOrder(array $attrs = []): TicketOrder
     {
-        foreach (['home', 'tickets.create', 'info', 'map', 'complaints.create'] as $route) {
-            $this->get(route($route))->assertOk();
-        }
+        $order = TicketOrder::create($attrs + [
+            'name' => 'Rina', 'contact' => 'x', 'visit_date' => today(), 'adult_qty' => 2, 'child_qty' => 0,
+            'unit_price' => 3000, 'total' => 6000, 'payment_method' => 'qris', 'payment_status' => 'pending',
+        ]);
+        $order->markPaid();
+
+        return $order;
+    }
+
+    public function test_ticket_pages_load(): void
+    {
+        $this->get(route('tickets.create'))->assertOk();
+        $this->get(route('home'))->assertOk()->assertSee('Pemesanan Tiket');
+        $this->actingAs($this->admin());
+        $this->get(route('admin.tickets'))->assertOk();
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee('Pendapatan Hari Ini')->assertSee('Penjualan Tiket 7 Hari');
     }
 
     public function test_full_qris_payment_flow_issues_a_ticket_code(): void
@@ -109,5 +123,44 @@ class TicketPaymentTest extends TestCase
     {
         $order = $this->order();
         $this->get(route('tickets.show', $order))->assertRedirect(route('payment.show', $order));
+    }
+
+    public function test_check_in_once_only_and_only_on_visit_date(): void
+    {
+        $this->actingAs($this->admin());
+        $order = $this->paidOrder();
+        $digits = substr($order->ticket_code, 4);
+
+        $this->get(route('admin.tickets', ['kode' => $digits]))->assertSee($order->name)->assertSee('Konfirmasi Masuk');
+        $this->post(route('admin.tickets.checkin', $order->id))->assertSessionHas('toast');
+        $this->assertNotNull($order->refresh()->checked_in_at);
+        $this->post(route('admin.tickets.checkin', $order->id))->assertSessionHas('error');
+
+        $tomorrow = $this->paidOrder(['visit_date' => today()->addDay()]);
+        $this->post(route('admin.tickets.checkin', $tomorrow->id))->assertSessionHas('error');
+        $this->assertNull($tomorrow->refresh()->checked_in_at);
+    }
+
+    public function test_ticket_settings_update(): void
+    {
+        $this->actingAs($this->admin());
+        $this->post(route('admin.tickets.settings'), ['harga_tiket' => 5000, 'kuota_harian' => 300]);
+        $this->assertSame(5000, Setting::price());
+    }
+
+    public function test_payment_status_polling_does_not_use_up_the_login_limit(): void
+    {
+        $admin = $this->admin();
+        $order = TicketOrder::create(['name' => 'A', 'contact' => 'b', 'visit_date' => today(), 'adult_qty' => 1, 'unit_price' => 3000, 'total' => 3000, 'expires_at' => now()->addMinutes(15)]);
+        foreach (range(1, 10) as $i) {
+            $this->getJson(route('payment.status', $order))->assertOk();
+        }
+        $this->post(route('admin.login.store'), ['email' => $admin->email, 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_seeder_creates_demo_ticket(): void
+    {
+        $this->seed();
+        $this->assertNotNull(TicketOrder::where('ticket_code', 'KMB-4821')->first());
     }
 }

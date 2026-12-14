@@ -25,9 +25,4 @@ class Qr
 
         return str_replace('<svg ', '<svg fill="#0B2E22" style="width:100%;height:auto" ', $svg);
     }
-
-    public static function rupiah(int $amount): string
-    {
-        return 'Rp '.number_format($amount, 0, ',', '.');
-    }
 }

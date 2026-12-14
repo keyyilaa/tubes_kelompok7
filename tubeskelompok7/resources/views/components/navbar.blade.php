@@ -1,11 +1,20 @@
 @php
-$links = [
-    ['Layanan', route('home').'#layanan', false],
-    ['Tiket', route('tickets.create'), request()->routeIs('tickets.*', 'payment.*')],
-    ['Informasi', route('info'), request()->routeIs('info')],
-    ['Peta', route('map'), request()->routeIs('map')],
-    ['Keluhan', route('complaints.create'), request()->routeIs('complaints.*')],
-];
+// [label, nama route, pola route aktif]. Tautan hanya tampil bila fiturnya sudah terpasang.
+$links = [];
+foreach ([
+    ['Tiket', 'tickets.create', ['tickets.*', 'payment.*']],
+    ['Informasi', 'info', ['info']],
+    ['Peta', 'map', ['map']],
+    ['Keluhan', 'complaints.create', ['complaints.*']],
+] as [$label, $name, $patterns]) {
+    if (Route::has($name)) {
+        $links[] = [$label, route($name), request()->routeIs(...$patterns)];
+    }
+}
+// "Layanan" menuju kartu layanan di Beranda, yang hanya ada bila minimal satu fitur terpasang.
+if ($links) {
+    array_unshift($links, ['Layanan', route('home').'#layanan', false]);
+}
 @endphp
 <nav x-data="{ open: false }" class="relative z-20 flex items-center justify-between gap-4 rounded-full bg-white py-2 pr-2 pl-5 shadow-sm md:pl-6">
     <button type="button" @click="open = !open" class="flex items-center gap-2 text-sm font-medium" :aria-expanded="open">
@@ -17,8 +26,14 @@ $links = [
         @endforeach
     </ul>
     <div class="flex items-center gap-4">
-        <a href="{{ route('info') }}" class="hidden items-center gap-2 text-sm font-medium sm:flex"><x-icon name="search" class="size-4.5" /> Cari</a>
-        <a href="{{ route('tickets.create') }}" class="btn-dark py-3 text-sm">Pesan Tiket</a>
+        @if (Route::has('info'))
+            <a href="{{ route('info') }}" class="hidden items-center gap-2 text-sm font-medium sm:flex"><x-icon name="search" class="size-4.5" /> Cari</a>
+        @endif
+        @if (Route::has('tickets.create'))
+            <a href="{{ route('tickets.create') }}" class="btn-dark py-3 text-sm">Pesan Tiket</a>
+        @else
+            <a href="{{ route('admin.login') }}" class="btn-dark py-3 text-sm">Masuk Pengelola</a>
+        @endif
     </div>
 
     <div x-cloak x-show="open" x-transition.origin.top.left @click.outside="open = false"

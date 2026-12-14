@@ -5,7 +5,7 @@
     <div class="grid gap-6 md:grid-cols-3">
         @foreach ([
             ['clock', 'Jam Buka', $S::get('jam_buka').' – '.$S::get('jam_tutup'), 'Setiap hari', true],
-            ['ticket', 'Harga Tiket', \App\Support\Qr::rupiah($S::price()).' / orang', 'Dewasa dan anak sama', true],
+            ['ticket', 'Harga Tiket', \App\Support\Format::rupiah($S::price()).' / orang', 'Dewasa dan anak sama', true],
             ['pin', 'Lokasi', $S::get('alamat'), 'Kabupaten Banyumas, Jawa Tengah 53115', false],
         ] as $i => [$icon, $label, $value, $note, $serif])
             <div class="reveal reveal-{{ $i + 1 }} rounded-[28px] bg-white p-7">
@@ -22,7 +22,7 @@
         <h2 class="h-step">Fasilitas Taman</h2>
         <div class="mt-5 flex flex-wrap gap-2">
             @foreach ($facilities as $i => $f)
-                <a href="{{ route('map') }}" class="chip" @mouseenter="on = {{ $i }}" :class="on === {{ $i }} && 'chip-on'">{{ $f }}</a>
+                <a href="{{ Route::has('map') ? route('map') : '#' }}" class="chip" @mouseenter="on = {{ $i }}" :class="on === {{ $i }} && 'chip-on'">{{ $f }}</a>
             @endforeach
         </div>
         <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -69,7 +69,7 @@
         <div class="mt-5 grid gap-4 md:grid-cols-3">
             @foreach ([
                 ['Bagaimana cara membeli tiket?', 'Pesan lewat menu Tiket, lalu bayar dengan QRIS, e-wallet, atau virtual account bank.'],
-                ['Apakah anak-anak perlu tiket?', 'Ya, tiket anak sama dengan dewasa, '.\App\Support\Qr::rupiah($S::price()).' per orang.'],
+                ['Apakah anak-anak perlu tiket?', 'Ya, tiket anak sama dengan dewasa, '.\App\Support\Format::rupiah($S::price()).' per orang.'],
                 ['Ke mana saya melapor jika ada masalah?', 'Gunakan menu Keluhan, lalu pantau statusnya di website.'],
             ] as [$q, $a])
                 <details class="group rounded-3xl bg-soft p-5" open>

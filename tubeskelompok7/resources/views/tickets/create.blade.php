@@ -42,7 +42,7 @@
                         <div class="row py-4">
                             <div>
                                 <p class="font-semibold">{{ $label }}</p>
-                                <p class="text-muted">{{ \App\Support\Qr::rupiah($price) }} / orang</p>
+                                <p class="text-muted">{{ \App\Support\Format::rupiah($price) }} / orang</p>
                             </div>
                             <div class="flex items-center gap-4">
                                 <button type="button" @click="{{ $key }} = Math.max(0, {{ $key }} - 1)" :disabled="{{ $key }} === 0" class="grid size-8 place-items-center rounded-full bg-mint text-accent transition hover:bg-leaf-2/40 disabled:opacity-40" aria-label="Kurangi tiket {{ strtolower($label) }}">–</button>

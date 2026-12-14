@@ -3,7 +3,9 @@
         <x-hero image="danau-senja.jpg" title="Taman Mas<br>Kemambang" :tall="true"
                 subtitle="Nikmati keindahan Taman Apung di jantung Purwokerto. Pesan tiket online, cek informasi, dan temukan lokasi favoritmu dengan mudah.">
             <div class="reveal reveal-3 mt-6 flex flex-col items-start gap-4">
-                <a href="{{ route('tickets.create') }}" class="btn-dark">Pesan Tiket</a>
+                @if (Route::has('tickets.create'))
+                    <a href="{{ route('tickets.create') }}" class="btn-dark">Pesan Tiket</a>
+                @endif
                 <span class="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-xs font-medium text-white backdrop-blur">
                     <x-icon name="pin" class="size-4" /> {{ \App\Models\Setting::get('alamat') }}
                 </span>
@@ -14,12 +16,15 @@
     {{-- Layanan --}}
     @php
         $services = [
-            ['Pemesanan Tiket', 'Pesan dan bayar online, kode tiket langsung terbit.', 'ticket', 'bg-[#dcefe3] text-[#0a6b4b]', route('tickets.create'), 'Tiket'],
-            ['Pelayanan Informasi', 'Jam buka, harga, fasilitas, dan pengumuman terbaru.', 'info', 'bg-amber-bg text-amber-ink', route('info'), 'Informasi'],
-            ['Keluhan Pelanggan', 'Sampaikan keluhan dan pantau statusnya.', 'chat', 'bg-rose-bg text-rose-ink', route('complaints.create'), 'Keluhan'],
-            ['Peta Denah', 'Temukan wahana dan fasilitas dengan mudah.', 'pin', 'bg-[#dde9f3] text-[#2b5f86]', route('map'), 'Peta'],
+            ['Pemesanan Tiket', 'Pesan dan bayar online, kode tiket langsung terbit.', 'ticket', 'bg-[#dcefe3] text-[#0a6b4b]', 'tickets.create', 'Tiket'],
+            ['Pelayanan Informasi', 'Jam buka, harga, fasilitas, dan pengumuman terbaru.', 'info', 'bg-amber-bg text-amber-ink', 'info', 'Informasi'],
+            ['Keluhan Pelanggan', 'Sampaikan keluhan dan pantau statusnya.', 'chat', 'bg-rose-bg text-rose-ink', 'complaints.create', 'Keluhan'],
+            ['Peta Denah', 'Temukan wahana dan fasilitas dengan mudah.', 'pin', 'bg-[#dde9f3] text-[#2b5f86]', 'map', 'Peta'],
         ];
+        // Kartu layanan hanya tampil untuk fitur yang sudah terpasang.
+        $services = array_values(array_filter($services, fn ($s) => Route::has($s[4])));
     @endphp
+    @if ($services)
     <section id="layanan" class="card scroll-mt-6">
         <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
@@ -28,13 +33,13 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 @foreach ($services as $i => $s)
-                    <a href="{{ $s[4] }}" @class(['chip', 'chip-on' => $i === 0])>{{ $s[5] }}</a>
+                    <a href="{{ route($s[4]) }}" @class(['chip', 'chip-on' => $i === 0])>{{ $s[5] }}</a>
                 @endforeach
             </div>
         </div>
         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($services as $i => [$name, $desc, $icon, $tone, $href])
-                <a href="{{ $href }}" class="group reveal reveal-{{ $i + 1 }}">
+                <a href="{{ route($href) }}" class="group reveal reveal-{{ $i + 1 }}">
                     <div class="relative grid aspect-[16/11] place-items-center overflow-hidden rounded-3xl {{ $tone }}">
                         <span class="absolute top-4 right-4 grid size-9 place-items-center rounded-full bg-white transition duration-300 group-hover:rotate-45">
                             <x-icon name="arrow-up-right" class="size-4" />
@@ -51,6 +56,8 @@
         </div>
     </section>
 
+    @endif
+
     {{-- Keindahan --}}
     <section class="card mt-6 md:mt-10">
         <div class="grid gap-6 md:grid-cols-[1fr_2fr_1.2fr]">
@@ -59,7 +66,7 @@
             <p class="text-xs text-muted">Taman Mas Kemambang menghadirkan suasana asri dengan gazebo di atas air, kolam luas, dan spot foto yang nyaman untuk seluruh keluarga.</p>
         </div>
         <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_2.7fr]">
-            <a href="{{ route('map') }}" class="group relative flex min-h-[250px] flex-col justify-end overflow-hidden rounded-3xl bg-ink-2 p-5 text-white">
+            <a href="{{ Route::has('map') ? route('map') : 'https://maps.google.com/?q=Taman+Mas+Kemambang+Purwokerto' }}" class="group relative flex min-h-[250px] flex-col justify-end overflow-hidden rounded-3xl bg-ink-2 p-5 text-white">
                 <span class="absolute top-4 right-4 grid size-8 place-items-center rounded-full bg-white/15"><x-icon name="expand" class="size-4" /></span>
                 <span class="absolute top-1/2 left-1/2 grid size-28 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/10 transition group-hover:scale-110">
                     <span class="grid size-11 place-items-center rounded-full bg-leaf-2 text-ink"><x-icon name="pin" class="size-5" /></span>
@@ -82,7 +89,7 @@
                 </div>
                 <div>
                     <x-icon name="star" class="size-6 text-amber-400" />
-                    <p class="mt-3 font-serif text-4xl">{{ \App\Support\Qr::rupiah($price) }}</p>
+                    <p class="mt-3 font-serif text-4xl">{{ \App\Support\Format::rupiah($price) }}</p>
                     <p class="mt-1 text-xs text-muted">Tiket masuk per orang,<br>dewasa dan anak sama</p>
                 </div>
             </div>
@@ -105,8 +112,10 @@
         <h2 class="mx-auto max-w-3xl font-serif text-4xl leading-tight md:text-6xl">Kunjungi Taman Mas Kemambang bersama kami</h2>
         <p class="mx-auto mt-5 max-w-md text-xs text-white/80">Ayo kunjungi dan rasakan suasana asri Taman Mas Kemambang. Pesan tiket sekarang untuk Anda dan keluarga.</p>
         <div class="mt-6 inline-flex items-center gap-1 rounded-full bg-white/10 p-1">
-            <a href="{{ route('tickets.create') }}" class="btn-light py-2.5 text-xs">Pesan Sekarang</a>
-            <span class="px-4 text-xs font-semibold">{{ \App\Support\Qr::rupiah($price) }}</span>
+            @if (Route::has('tickets.create'))
+                <a href="{{ route('tickets.create') }}" class="btn-light py-2.5 text-xs">Pesan Sekarang</a>
+            @endif
+            <span class="px-4 text-xs font-semibold">{{ \App\Support\Format::rupiah($price) }}</span>
         </div>
         @php
             $bubbles = [
@@ -133,8 +142,10 @@
     <section class="card mt-6 grid items-center gap-10 md:mt-10 md:grid-cols-[1fr_2fr]">
         <div>
             <h2 class="font-serif text-4xl leading-tight md:text-5xl">Harga terbaik untuk wisata keluarga</h2>
-            <p class="mt-5 text-lg font-semibold text-accent">{{ \App\Support\Qr::rupiah($price) }} / orang</p>
-            <a href="{{ route('tickets.create') }}" class="btn-dark mt-6">Pesan Tiket</a>
+            <p class="mt-5 text-lg font-semibold text-accent">{{ \App\Support\Format::rupiah($price) }} / orang</p>
+            @if (Route::has('tickets.create'))
+                <a href="{{ route('tickets.create') }}" class="btn-dark mt-6">Pesan Tiket</a>
+            @endif
         </div>
         <div class="relative h-[300px] md:h-[440px]">
             <img src="{{ asset('images/danau-gazebo.jpg') }}" alt="Danau dan gazebo" loading="lazy" class="absolute top-0 right-0 h-full w-[85%] rounded-3xl object-cover">

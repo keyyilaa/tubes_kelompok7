@@ -13,7 +13,7 @@
             <dl class="mt-6 w-full max-w-lg space-y-2.5 rounded-3xl bg-soft p-6 text-sm">
                 <div class="flex justify-between"><dt class="text-muted">Kode pesanan</dt><dd class="font-semibold">{{ $order->order_code }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted">Metode</dt><dd class="font-semibold">{{ $order->methodInfo()['name'] ?? '-' }}</dd></div>
-                <div class="flex justify-between"><dt class="text-muted">Total</dt><dd class="font-semibold">{{ \App\Support\Qr::rupiah($order->total) }}</dd></div>
+                <div class="flex justify-between"><dt class="text-muted">Total</dt><dd class="font-semibold">{{ \App\Support\Format::rupiah($order->total) }}</dd></div>
                 <div class="flex justify-between"><dt class="text-muted">Status</dt><dd class="font-semibold text-amber-ink">{{ $order->statusLabel()[0] }}</dd></div>
             </dl>
             <div class="mt-7 flex flex-wrap justify-center gap-3">

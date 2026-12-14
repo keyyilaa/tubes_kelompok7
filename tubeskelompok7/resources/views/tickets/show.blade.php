@@ -20,7 +20,7 @@
                 <div class="row"><dt class="text-muted">Nama pemesan</dt><dd class="font-semibold">{{ $order->name }}</dd></div>
                 <div class="row"><dt class="text-muted">Tanggal kunjungan</dt><dd class="font-semibold">{{ $order->visit_date->locale('id')->isoFormat('dddd, D MMMM Y') }}</dd></div>
                 <div class="row"><dt class="text-muted">Jumlah tiket</dt><dd class="font-semibold">{{ $order->quantity() }} orang</dd></div>
-                <div class="row"><dt class="text-muted">Total dibayar</dt><dd class="font-semibold">{{ \App\Support\Qr::rupiah($order->total) }} · {{ $order->methodInfo()['name'] ?? '' }}</dd></div>
+                <div class="row"><dt class="text-muted">Total dibayar</dt><dd class="font-semibold">{{ \App\Support\Format::rupiah($order->total) }} · {{ $order->methodInfo()['name'] ?? '' }}</dd></div>
                 <div class="row"><dt class="text-muted">Status tiket</dt><dd><span class="badge-{{ $order->checked_in_at ? 'gray' : 'amber' }}">{{ $order->checked_in_at ? 'Sudah dipakai' : 'Belum dipakai' }}</span></dd></div>
             </dl>
             <div class="mt-6 grid gap-3 sm:grid-cols-2">

@@ -7,12 +7,12 @@
             <div class="grid items-start gap-8 md:grid-cols-[280px_1fr]">
                 @include('payment.partials.qr-card')
                 <div class="space-y-5">
-                    <div><p class="text-[13px] text-muted">Total bayar</p><p class="font-serif text-4xl">{{ \App\Support\Qr::rupiah($order->total) }}</p></div>
+                    <div><p class="text-[13px] text-muted">Total bayar</p><p class="font-serif text-4xl">{{ \App\Support\Format::rupiah($order->total) }}</p></div>
                     @include('payment.partials.countdown', ['label' => 'Berlaku', 'tone' => 'amber'])
                     @include('payment.partials.steps', ['steps' => [
                         'Buka aplikasi e-wallet atau m-banking apa pun (GoPay, OVO, DANA, BCA, dll).',
                         'Pilih menu <b>Scan / Bayar</b>, lalu arahkan kamera ke kode QR.',
-                        'Pastikan nama merchant <b>Taman Mas Kemambang</b> dan nominal '.\App\Support\Qr::rupiah($order->total).'.',
+                        'Pastikan nama merchant <b>Taman Mas Kemambang</b> dan nominal '.\App\Support\Format::rupiah($order->total).'.',
                         'Konfirmasi dengan PIN. Status akan terbarui otomatis.',
                     ]])
                 </div>

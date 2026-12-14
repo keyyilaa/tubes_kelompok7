@@ -26,7 +26,7 @@
                 <button type="button" class="btn-outline shrink-0 py-2.5" onclick="copyText(@js($va), 'Nomor VA disalin')"><x-icon name="copy" class="size-4" /> Salin</button>
             </div>
             <div class="row rounded-3xl p-6">
-                <div><p class="text-[13px] text-muted">Total tagihan</p><p class="font-serif text-3xl">{{ \App\Support\Qr::rupiah($order->total) }}</p></div>
+                <div><p class="text-[13px] text-muted">Total tagihan</p><p class="font-serif text-3xl">{{ \App\Support\Format::rupiah($order->total) }}</p></div>
                 <button type="button" class="btn-outline py-2.5" onclick="copyText('{{ $order->total }}', 'Nominal disalin')"><x-icon name="copy" class="size-4" /> Salin</button>
             </div>
             @include('payment.partials.countdown', ['label' => 'Bayar sebelum '.$order->expires_at->locale('id')->isoFormat('HH.mm').' WIB · sisa', 'tone' => 'amber'])
@@ -42,7 +42,7 @@
                         str_starts_with($name, 'ATM') ? 'Masukkan kartu ATM dan PIN kamu.' : 'Login ke aplikasi / situs '.$name.'.',
                         'Pilih <b>'.$menu.'</b>.',
                         ($biller ? 'Masukkan kode perusahaan <b>'.$biller.'</b>, lalu kode bayar <b>'.$vaPretty.'</b>.' : 'Masukkan nomor <b>'.$vaPretty.'</b>, lalu lanjutkan.'),
-                        'Periksa nama <b>Taman Mas Kemambang</b> dan total '.\App\Support\Qr::rupiah($order->total).', lalu konfirmasi.',
+                        'Periksa nama <b>Taman Mas Kemambang</b> dan total '.\App\Support\Format::rupiah($order->total).', lalu konfirmasi.',
                         'Simpan bukti bayar. Pembayaran terkonfirmasi otomatis dalam ±1 menit.',
                     ]])
                 </div>

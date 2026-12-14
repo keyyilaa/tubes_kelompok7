@@ -12,7 +12,7 @@
                     <p class="text-[13px] text-muted">{{ $deeplink ? 'Kamu akan diarahkan ke aplikasi '.$method['app'].' untuk konfirmasi.' : 'Buka aplikasi '.$method['name'].', lalu scan kode QR di bawah.' }}</p>
                 </div>
             </div>
-            <div><p class="text-[13px] text-muted">Total bayar</p><p class="font-serif text-4xl">{{ \App\Support\Qr::rupiah($order->total) }}</p></div>
+            <div><p class="text-[13px] text-muted">Total bayar</p><p class="font-serif text-4xl">{{ \App\Support\Format::rupiah($order->total) }}</p></div>
 
             @if ($deeplink)
                 <a href="{{ $deeplink }}" class="btn-dark w-full"><x-icon name="phone" class="size-4" /> Lanjutkan ke Aplikasi {{ $method['name'] }}</a>
@@ -25,13 +25,13 @@
             @include('payment.partials.countdown', ['label' => 'Selesaikan dalam', 'tone' => 'amber'])
             @include('payment.partials.steps', ['steps' => $deeplink ? [
                 'Tekan <b>Lanjutkan ke Aplikasi '.$method['name'].'</b>, aplikasi '.$method['app'].' akan terbuka otomatis.',
-                'Periksa detail pembayaran: Taman Mas Kemambang · '.\App\Support\Qr::rupiah($order->total).'.',
+                'Periksa detail pembayaran: Taman Mas Kemambang · '.\App\Support\Format::rupiah($order->total).'.',
                 'Tekan <b>Bayar</b> dan masukkan PIN '.$method['name'].'.',
                 'Kembali ke halaman ini, kode tiket muncul otomatis.',
             ] : [
                 'Buka aplikasi <b>'.$method['name'].'</b> di HP kamu.',
                 'Pilih menu <b>Scan / Bayar</b>, lalu scan kode QR di atas.',
-                'Periksa nama Taman Mas Kemambang dan nominal '.\App\Support\Qr::rupiah($order->total).', lalu konfirmasi dengan PIN.',
+                'Periksa nama Taman Mas Kemambang dan nominal '.\App\Support\Format::rupiah($order->total).', lalu konfirmasi dengan PIN.',
                 'Kembali ke halaman ini, kode tiket muncul otomatis.',
             ]])
             @include('payment.partials.actions')

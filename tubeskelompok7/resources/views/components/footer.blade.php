@@ -4,10 +4,11 @@
         <p class="mt-1 max-w-md text-xs text-muted">{{ \App\Models\Setting::get('alamat_lengkap') }}</p>
     </div>
     <ul class="flex flex-wrap gap-x-7 gap-y-2 text-sm font-medium">
-        <li><a class="hover:text-accent" href="{{ route('home') }}#layanan">Layanan</a></li>
-        <li><a class="hover:text-accent" href="{{ route('tickets.create') }}">Tiket</a></li>
-        <li><a class="hover:text-accent" href="{{ route('info') }}">Informasi</a></li>
-        <li><a class="hover:text-accent" href="{{ route('map') }}">Peta</a></li>
-        <li><a class="hover:text-accent" href="{{ route('complaints.create') }}">Keluhan</a></li>
+        <li><a class="hover:text-accent" href="{{ route('home') }}">Beranda</a></li>
+        @foreach (['Tiket' => 'tickets.create', 'Informasi' => 'info', 'Peta' => 'map', 'Keluhan' => 'complaints.create'] as $label => $name)
+            @if (Route::has($name))
+                <li><a class="hover:text-accent" href="{{ route($name) }}">{{ $label }}</a></li>
+            @endif
+        @endforeach
     </ul>
 </footer>

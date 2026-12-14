@@ -1,13 +1,14 @@
 @props(['title', 'subtitle' => null])
 @php
-$menu = [
+// Menu fitur hanya tampil bila fiturnya sudah terpasang (route-nya ada).
+$menu = array_values(array_filter([
     ['Dashboard', 'grid', 'admin.dashboard', 'admin.dashboard'],
     ['Tiket', 'ticket', 'admin.tickets', 'admin.tickets*'],
     ['Kelola Informasi', 'info', 'admin.info', 'admin.info*'],
     ['Kelola Keluhan', 'chat', 'admin.complaints', 'admin.complaints*'],
     ['Kelola Peta Denah', 'pin', 'admin.map', 'admin.map*'],
-];
-$newComplaints = \App\Models\Complaint::where('status', 'baru')->count();
+], fn ($m) => Route::has($m[2])));
+$newComplaints = Route::has('admin.complaints') ? \App\Models\Complaint::where('status', 'baru')->count() : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -57,14 +58,18 @@ $newComplaints = \App\Models\Complaint::where('status', 'baru')->count();
                         @if ($subtitle)<p class="reveal reveal-2 mt-2 text-sm text-white/90">{{ $subtitle }}</p>@endif
                     </div>
                     <div class="hidden items-center gap-3 md:flex">
+                        @if (Route::has('admin.tickets'))
                         <form action="{{ route('admin.tickets') }}" class="relative">
                             <x-icon name="search" class="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" />
                             <input name="kode" placeholder="Cari kode tiket…" class="w-48 rounded-full bg-white py-3 pr-4 pl-10 text-sm text-ink outline-none placeholder:text-muted focus:ring-4 focus:ring-white/40" aria-label="Cari kode tiket">
                         </form>
+                        @endif
+                        @if (Route::has('admin.complaints'))
                         <a href="{{ route('admin.complaints', ['status' => 'baru']) }}" class="relative grid size-11 place-items-center rounded-full bg-white/20 hover:bg-white/30" aria-label="Keluhan baru">
                             <x-icon name="bell" />
                             @if ($newComplaints)<span class="absolute top-2 right-2.5 size-2.5 rounded-full bg-rose-ink ring-2 ring-white"></span>@endif
                         </a>
+                        @endif
                     </div>
                 </div>
             </header>

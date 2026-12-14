@@ -24,7 +24,7 @@
                     <div class="row"><dt class="text-muted">Nama</dt><dd class="font-semibold">{{ $found->name }}</dd></div>
                     <div class="row"><dt class="text-muted">Tanggal kunjungan</dt><dd class="font-semibold">{{ $found->visit_date->locale('id')->isoFormat('dddd, D MMMM Y') }}</dd></div>
                     <div class="row"><dt class="text-muted">Jumlah tiket</dt><dd class="font-semibold">{{ $found->quantity() }} orang</dd></div>
-                    <div class="row"><dt class="text-muted">Total dibayar</dt><dd class="font-semibold">{{ \App\Support\Qr::rupiah($found->total) }}</dd></div>
+                    <div class="row"><dt class="text-muted">Total dibayar</dt><dd class="font-semibold">{{ \App\Support\Format::rupiah($found->total) }}</dd></div>
                     @if ($found->checked_in_at)<div class="row"><dt class="text-muted">Masuk pada</dt><dd class="font-semibold">{{ $found->checked_in_at->format('H.i') }}</dd></div>@endif
                 </dl>
                 <form method="POST" action="{{ route('admin.tickets.checkin', $found->id) }}" class="mt-5">
