@@ -28,5 +28,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Batas percobaan login admin (fitur lain mengatur batasnya sendiri).
         RateLimiter::for('login', fn (Request $r) => Limit::perMinute(5)->by('login|'.$r->ip().'|'.strtolower((string) $r->input('email'))));
+        // Batas login dan daftar lewat REST API.
+        RateLimiter::for('api-login', fn (Request $r) => Limit::perMinute(10)->by('api-login|'.$r->ip().'|'.strtolower((string) $r->input('email'))));
     }
 }
