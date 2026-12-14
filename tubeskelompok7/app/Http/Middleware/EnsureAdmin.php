@@ -9,7 +9,7 @@ class EnsureAdmin
 {
     public function handle(Request $request, Closure $next)
     {
-        if (! $request->user()?->is_admin) {
+        if (! $request->user()?->isAdmin()) {
             return redirect()->route('admin.login');
         }
 

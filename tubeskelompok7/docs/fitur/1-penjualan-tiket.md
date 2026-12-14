@@ -16,18 +16,22 @@ Pengunjung memesan tiket (tanggal, jumlah dewasa/anak, data pemesan), membayar d
 
 Semua file di bawah ini milik fitur Penjualan Tiket. Silakan ubah sesuai kebutuhan fiturmu.
 Fitur ini tidak mengubah file fondasi maupun file fitur lain.
+Endpoint REST API, tes API, dan koleksi Postman fitur ini ditambahkan di tahap M9–M10 (lihat `docs/api/`).
 
 | File | Gunanya |
 |---|---|
 | `app/Http/Controllers/Admin/TicketAdminController.php` | Controller panel admin |
 | `app/Http/Controllers/PaymentController.php` | Controller halaman pengunjung |
 | `app/Http/Controllers/TicketController.php` | Controller halaman pengunjung |
+| `app/Http/Requests/Tiket/PengaturanTiketRequest.php` | Aturan validasi (dipakai website dan API) |
+| `app/Http/Requests/Tiket/PesanTiketRequest.php` | Aturan validasi (dipakai website dan API) |
 | `app/Models/TicketOrder.php` | Model tabel database |
 | `app/Providers/Fitur/TiketServiceProvider.php` | Pengaturan fitur, didaftarkan otomatis |
 | `app/Services/Payment/MidtransGateway.php` | Metode bayar dan gateway (simulasi / Midtrans) |
 | `app/Services/Payment/PaymentGateway.php` | Metode bayar dan gateway (simulasi / Midtrans) |
 | `app/Services/Payment/PaymentMethods.php` | Metode bayar dan gateway (simulasi / Midtrans) |
 | `app/Services/Payment/SimulatorGateway.php` | Metode bayar dan gateway (simulasi / Midtrans) |
+| `app/Services/Tiket/PemesananTiket.php` | Aturan bisnis tiket (dipakai website dan API) |
 | `app/Support/Qr.php` | Pembuat kode QR |
 | `database/migrations/2026_12_11_000002_create_ticket_orders_table.php` | Struktur tabel |
 | `database/seeders/Fitur/TiketSeeder.php` | Data contoh |

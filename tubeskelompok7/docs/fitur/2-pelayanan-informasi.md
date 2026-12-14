@@ -13,11 +13,14 @@ Halaman informasi taman: jam buka, harga tiket, fasilitas, aturan kunjungan, pen
 
 Semua file di bawah ini milik fitur Pelayanan Informasi. Silakan ubah sesuai kebutuhan fiturmu.
 Fitur ini tidak mengubah file fondasi maupun file fitur lain.
+Endpoint REST API, tes API, dan koleksi Postman fitur ini ditambahkan di tahap M9–M10 (lihat `docs/api/`).
 
 | File | Gunanya |
 |---|---|
 | `app/Http/Controllers/Admin/InfoAdminController.php` | Controller panel admin |
 | `app/Http/Controllers/InfoController.php` | Controller halaman pengunjung |
+| `app/Http/Requests/Informasi/InfoUmumRequest.php` | Aturan validasi (dipakai website dan API) |
+| `app/Http/Requests/Informasi/PengumumanRequest.php` | Aturan validasi (dipakai website dan API) |
 | `app/Models/Announcement.php` | Model tabel database |
 | `database/migrations/2026_12_11_000003_create_announcements_table.php` | Struktur tabel |
 | `database/seeders/Fitur/InformasiSeeder.php` | Data contoh |

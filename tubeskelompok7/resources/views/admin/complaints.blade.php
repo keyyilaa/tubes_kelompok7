@@ -39,6 +39,7 @@
                 <textarea id="reply" name="reply" rows="3" placeholder="Tulis di sini…" class="input">{{ old('reply', $selected->reply) }}</textarea>
                 <div class="mt-4 flex flex-wrap gap-2">
                     @foreach (\App\Models\Complaint::STATUSES as $k => $v)
+                        @continue(! $selected->canMoveTo($k))
                         <label class="chip px-5 py-2.5" :class="status === '{{ $k }}' && 'chip-on'"><input type="radio" name="status" value="{{ $k }}" x-model="status" class="sr-only">{{ $v }}</label>
                     @endforeach
                 </div>

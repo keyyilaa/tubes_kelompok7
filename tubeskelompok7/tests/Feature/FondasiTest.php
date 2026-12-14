@@ -34,6 +34,6 @@ class FondasiTest extends TestCase
     public function test_seeder_creates_admin(): void
     {
         $this->seed();
-        $this->assertTrue(User::where('email', 'admin@kemambang.id')->value('is_admin'));
+        $this->assertSame('admin', User::where('email', 'admin@kemambang.id')->value('role'));
     }
 }

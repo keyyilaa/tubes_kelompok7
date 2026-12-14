@@ -10,6 +10,6 @@ abstract class TestCase extends BaseTestCase
     /** Akun admin untuk tes (kata sandi: "password"). */
     protected function admin(): User
     {
-        return User::factory()->create(['is_admin' => true]);
+        return User::factory()->create(['role' => 'admin']);
     }
 }

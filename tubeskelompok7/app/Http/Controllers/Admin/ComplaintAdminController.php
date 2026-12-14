@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
+use App\Http\Requests\Keluhan\TanggapanKeluhanRequest;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class ComplaintAdminController extends Controller
 {
@@ -26,12 +26,12 @@ class ComplaintAdminController extends Controller
         ]);
     }
 
-    public function update(Request $request, Complaint $complaint)
+    public function update(TanggapanKeluhanRequest $request, Complaint $complaint)
     {
-        $data = $request->validate([
-            'reply' => ['nullable', 'string', 'max:2000'],
-            'status' => ['required', Rule::in(array_keys(Complaint::STATUSES))],
-        ]);
+        $data = $request->validated();
+        if (! $complaint->canMoveTo($data['status'])) {
+            return back()->with('error', 'Status keluhan tidak bisa dikembalikan ke '.Complaint::STATUSES[$data['status']].'.');
+        }
         if (filled($data['reply'] ?? null)) {
             $data['replied_at'] = now();
         } else {

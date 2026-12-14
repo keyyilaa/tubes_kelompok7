@@ -6,13 +6,14 @@ use App\Models\TicketOrder;
 use App\Services\Payment\MidtransGateway;
 use App\Services\Payment\PaymentGateway;
 use App\Services\Payment\PaymentMethods;
+use App\Services\Tiket\PemesananTiket;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Throwable;
 
 class PaymentController extends Controller
 {
-    public function __construct(private PaymentGateway $gateway) {}
+    public function __construct(private PaymentGateway $gateway, private PemesananTiket $tiket) {}
 
     /** Pindahkan pengguna ke halaman yang sesuai dengan status pesanan. */
     private function guard(TicketOrder $order)
@@ -43,23 +44,12 @@ class PaymentController extends Controller
         $data = $request->validate(['method' => ['required', Rule::in(PaymentMethods::keys())]], ['method.required' => 'Pilih metode pembayaran dulu.']);
 
         try {
-            if ($order->gateway_ref) {
-                $this->gateway->cancel($order); // ganti metode: batalkan tagihan lama
-            }
-            $order->payment_method = $data['method'];
-            $charge = $this->gateway->charge($order);
+            $this->tiket->choosePayment($order, $data['method']);
         } catch (Throwable $e) {
             report($e);
 
             return back()->withErrors(['method' => 'Tagihan belum bisa dibuat: '.$e->getMessage()]);
         }
-
-        $order->update([
-            'payment_method' => $data['method'],
-            'payment_status' => 'pending',
-            'payment_data' => $charge['data'],
-            'gateway_ref' => $charge['ref'],
-        ]);
 
         return redirect()->route('payment.show', $order);
     }
@@ -82,30 +72,10 @@ class PaymentController extends Controller
         ]);
     }
 
-    private function refresh(TicketOrder $order): void
-    {
-        if ($order->payment_status !== 'pending') {
-            return;
-        }
-        try {
-            $status = $this->gateway->status($order);
-        } catch (Throwable $e) {
-            report($e);
-
-            return;
-        }
-        match ($status) {
-            'paid' => $order->markPaid(),
-            'expired', 'cancelled' => $order->update(['payment_status' => $status]),
-            default => null,
-        };
-    }
-
     /** Tombol "Cek Status Pembayaran". */
     public function check(TicketOrder $order)
     {
-        $order->expireIfOverdue();
-        $this->refresh($order);
+        $this->tiket->refresh($order);
 
         if ($order->isPaid()) {
             return redirect()->route('tickets.show', $order)->with('just_paid', true);
@@ -117,8 +87,7 @@ class PaymentController extends Controller
     /** Dipanggil berkala oleh halaman pembayaran (polling) agar pindah otomatis setelah lunas. */
     public function status(TicketOrder $order)
     {
-        $order->expireIfOverdue();
-        $this->refresh($order);
+        $this->tiket->refresh($order);
 
         return response()->json([
             'status' => $order->payment_status,
@@ -132,14 +101,7 @@ class PaymentController extends Controller
 
     public function cancel(TicketOrder $order)
     {
-        if (! $order->isPaid() && ! $order->isClosed()) {
-            try {
-                $this->gateway->cancel($order);
-            } catch (Throwable $e) {
-                report($e);
-            }
-            $order->update(['payment_status' => 'cancelled']);
-        }
+        $this->tiket->cancel($order);
 
         return redirect()->route('payment.expired', $order);
     }
@@ -172,11 +134,8 @@ class PaymentController extends Controller
     /** Mode demo: tandai lunas tanpa uang sungguhan. */
     public function simulate(TicketOrder $order)
     {
-        abort_unless($this->gateway->isSimulator(), 404);
-        $order->expireIfOverdue();
-        if ($order->payment_status === 'pending') {
-            $order->markPaid();
-        }
+        abort_unless($this->tiket->isSimulator(), 404);
+        $this->tiket->simulatePaid($order);
 
         return $order->isPaid()
             ? redirect()->route('tickets.show', $order)->with('just_paid', true)

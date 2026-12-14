@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Setting;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\Http\Requests\Informasi\InfoUmumRequest;
+use App\Http\Requests\Informasi\PengumumanRequest;
 
 class InfoAdminController extends Controller
 {
@@ -22,53 +22,23 @@ class InfoAdminController extends Controller
         ]);
     }
 
-    public function update(Request $request)
+    public function update(InfoUmumRequest $request)
     {
-        $data = $request->validate([
-            'jam_buka' => ['required', 'regex:/^\d{2}[.:]\d{2}$/'],
-            'jam_tutup' => ['required', 'regex:/^\d{2}[.:]\d{2}$/'],
-            'harga_tiket' => ['required', 'integer', 'min:0', 'max:1000000'],
-            'alamat' => ['required', 'string', 'max:200'],
-            'fasilitas' => ['array'],
-            'fasilitas.*' => ['string', 'max:50'],
-            'fasilitas_baru' => ['nullable', 'string', 'max:50'],
-        ], [], ['jam_buka' => 'jam buka', 'jam_tutup' => 'jam tutup', 'harga_tiket' => 'harga tiket']);
-
-        $facilities = $data['fasilitas'] ?? [];
-        if (! empty($data['fasilitas_baru'])) {
-            $facilities[] = trim($data['fasilitas_baru']);
-        }
-        Setting::put([
-            'jam_buka' => str_replace(':', '.', $data['jam_buka']),
-            'jam_tutup' => str_replace(':', '.', $data['jam_tutup']),
-            'harga_tiket' => $data['harga_tiket'],
-            'alamat' => $data['alamat'],
-            'fasilitas' => json_encode(array_values(array_unique($facilities))),
-        ]);
+        Setting::put($request->settings());
 
         return back()->with('toast', 'Perubahan berhasil disimpan');
     }
 
-    private function validated(Request $request): array
+    public function storeAnnouncement(PengumumanRequest $request)
     {
-        return $request->validate([
-            'title' => ['required', 'string', 'max:120'],
-            'detail' => ['nullable', 'string', 'max:160'],
-            'starts_at' => ['required', 'date'],
-            'status' => ['required', Rule::in(['aktif', 'draf'])],
-        ], [], ['title' => 'judul', 'starts_at' => 'tanggal & jam']);
-    }
-
-    public function storeAnnouncement(Request $request)
-    {
-        Announcement::create($this->validated($request));
+        Announcement::create($request->validated());
 
         return back()->with('toast', 'Pengumuman ditambahkan');
     }
 
-    public function updateAnnouncement(Request $request, Announcement $announcement)
+    public function updateAnnouncement(PengumumanRequest $request, Announcement $announcement)
     {
-        $announcement->update($this->validated($request));
+        $announcement->update($request->validated());
 
         return back()->with('toast', 'Pengumuman diperbarui');
     }

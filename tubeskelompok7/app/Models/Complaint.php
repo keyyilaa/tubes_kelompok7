@@ -38,6 +38,14 @@ class Complaint extends Model
         return str_starts_with($this->photo_path, 'images/') ? asset($this->photo_path) : Storage::url($this->photo_path);
     }
 
+    /** Status hanya boleh maju: baru -> diproses -> selesai (atau tetap, misalnya hanya menambah balasan). */
+    public function canMoveTo(string $status): bool
+    {
+        $order = array_keys(self::STATUSES);
+
+        return array_search($status, $order, true) >= array_search($this->status, $order, true);
+    }
+
     public function statusTone(): string
     {
         return ['baru' => 'red', 'diproses' => 'amber', 'selesai' => 'green'][$this->status] ?? 'gray';

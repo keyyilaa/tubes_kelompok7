@@ -39,4 +39,12 @@ class KeluhanTest extends TestCase
 
         $this->get(route('complaints.create'))->assertSee('Segera kami ganti.');
     }
+
+    public function test_status_cannot_move_backwards(): void
+    {
+        $c = Complaint::create(['name' => 'A', 'category' => 'Fasilitas', 'location' => 'Parkir', 'description' => 'Lampu parkir mati.', 'status' => 'selesai']);
+        $this->actingAs($this->admin());
+        $this->post(route('admin.complaints.update', $c), ['status' => 'baru'])->assertSessionHas('error');
+        $this->assertSame('selesai', $c->refresh()->status);
+    }
 }

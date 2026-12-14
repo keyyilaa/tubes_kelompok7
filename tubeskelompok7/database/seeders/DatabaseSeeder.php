@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
         User::query()->updateOrCreate(['email' => 'admin@kemambang.id'], [
             'name' => 'Admin Taman',
             'password' => 'kemambang123',
-            'is_admin' => true,
+            'role' => 'admin',
         ]);
 
         Setting::put(Setting::DEFAULTS);

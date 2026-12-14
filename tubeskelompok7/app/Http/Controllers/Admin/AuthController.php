@@ -10,7 +10,7 @@ class AuthController extends Controller
 {
     public function create()
     {
-        return Auth::user()?->is_admin ? redirect()->route('admin.dashboard') : view('admin.login');
+        return Auth::user()?->isAdmin() ? redirect()->route('admin.dashboard') : view('admin.login');
     }
 
     public function store(Request $request)
@@ -20,7 +20,7 @@ class AuthController extends Controller
             'password' => ['required'],
         ], [], ['password' => 'kata sandi']);
 
-        if (! Auth::attempt($credentials + ['is_admin' => true], $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials + ['role' => 'admin'], $request->boolean('remember'))) {
             return back()->onlyInput('email')->withErrors(['email' => 'Email atau kata sandi salah.']);
         }
         $request->session()->regenerate();

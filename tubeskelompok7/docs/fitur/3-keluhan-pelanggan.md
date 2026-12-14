@@ -13,11 +13,14 @@ Pengunjung mengirim keluhan atau saran (kategori, lokasi, deskripsi, foto opsion
 
 Semua file di bawah ini milik fitur Keluhan Pelanggan. Silakan ubah sesuai kebutuhan fiturmu.
 Fitur ini tidak mengubah file fondasi maupun file fitur lain.
+Endpoint REST API, tes API, dan koleksi Postman fitur ini ditambahkan di tahap M9–M10 (lihat `docs/api/`).
 
 | File | Gunanya |
 |---|---|
 | `app/Http/Controllers/Admin/ComplaintAdminController.php` | Controller panel admin |
 | `app/Http/Controllers/ComplaintController.php` | Controller halaman pengunjung |
+| `app/Http/Requests/Keluhan/KeluhanRequest.php` | Aturan validasi (dipakai website dan API) |
+| `app/Http/Requests/Keluhan/TanggapanKeluhanRequest.php` | Aturan validasi (dipakai website dan API) |
 | `app/Models/Complaint.php` | Model tabel database |
 | `app/Providers/Fitur/KeluhanServiceProvider.php` | Pengaturan fitur, didaftarkan otomatis |
 | `database/migrations/2026_12_11_000004_create_complaints_table.php` | Struktur tabel |

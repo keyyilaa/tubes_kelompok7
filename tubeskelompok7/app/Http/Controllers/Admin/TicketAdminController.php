@@ -3,18 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Tiket\PengaturanTiketRequest;
 use App\Models\Setting;
 use App\Models\TicketOrder;
+use App\Services\Tiket\PemesananTiket;
 use Illuminate\Http\Request;
 
 class TicketAdminController extends Controller
 {
     public function index(Request $request)
     {
-        $code = strtoupper(trim((string) $request->query('kode', '')));
+        $code = trim((string) $request->query('kode', ''));
         $found = null;
         if ($code !== '') {
-            $code = str_starts_with($code, 'KMB-') ? $code : 'KMB-'.ltrim($code, '-');
+            $code = PemesananTiket::normalizeCode($code);
             $found = TicketOrder::query()->where('ticket_code', $code)->first();
         }
 
@@ -28,32 +30,20 @@ class TicketAdminController extends Controller
         ]);
     }
 
-    public function checkin(TicketOrder $order)
+    public function checkin(TicketOrder $order, PemesananTiket $tiket)
     {
         $back = redirect()->route('admin.tickets', ['kode' => $order->ticket_code]);
 
-        if (! $order->isPaid()) {
-            return $back->with('error', 'Tiket belum lunas.');
+        if ($error = $tiket->checkIn($order)) {
+            return $back->with('error', $error);
         }
-        if ($order->checked_in_at) {
-            return $back->with('error', 'Tiket ini sudah dipakai pada '.$order->checked_in_at->format('H.i').'.');
-        }
-        if (! $order->visit_date->isToday()) {
-            return $back->with('error', 'Tiket ini untuk tanggal '.$order->visit_date->locale('id')->isoFormat('D MMMM Y').', bukan hari ini.');
-        }
-
-        $order->update(['checked_in_at' => now()]);
 
         return $back->with('toast', "Check-in berhasil — {$order->ticket_code} masuk");
     }
 
-    public function settings(Request $request)
+    public function settings(PengaturanTiketRequest $request)
     {
-        $data = $request->validate([
-            'harga_tiket' => ['required', 'integer', 'min:0', 'max:1000000'],
-            'kuota_harian' => ['required', 'integer', 'min:1', 'max:100000'],
-        ], [], ['harga_tiket' => 'harga tiket', 'kuota_harian' => 'kuota harian']);
-        Setting::put($data);
+        Setting::put($request->validated());
 
         return back()->with('toast', 'Perubahan berhasil disimpan');
     }

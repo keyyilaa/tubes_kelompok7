@@ -14,6 +14,13 @@ class TiketSeeder extends Seeder
         if (TicketOrder::count() === 0) {
             $names = ['Rina Putri', 'Budi Santoso', 'Dewi Lestari', 'Agus Wibowo', 'Sari Utami', 'Gusti', 'Keyla Imanda'];
             $price = Setting::price();
+            // Tiket contoh dari desain: KMB-4821, belum dipakai, untuk hari ini.
+            // Dibuat lebih dulu supaya kode acak di bawah tidak mungkin sama dengan KMB-4821 / T-0312.
+            (new TicketOrder([
+                'name' => 'Keyla Imanda', 'contact' => 'keyla@contoh.id', 'visit_date' => today(), 'adult_qty' => 2, 'child_qty' => 0,
+                'unit_price' => $price, 'total' => 2 * $price, 'payment_method' => 'qris', 'payment_status' => 'paid', 'paid_at' => now(),
+            ]))->forceFill(['ticket_code' => 'KMB-4821', 'order_code' => 'T-0312'])->save();
+
             // Penjualan 7 hari terakhir untuk grafik dashboard.
             foreach (range(6, 0) as $daysAgo) {
                 foreach (range(1, random_int(2, 6)) as $n) {
@@ -28,12 +35,6 @@ class TiketSeeder extends Seeder
                     $order->forceFill(['paid_at' => $at, 'created_at' => $at])->save();
                 }
             }
-            // Tiket contoh dari desain: KMB-4821, belum dipakai, untuk hari ini.
-            $demo = TicketOrder::create([
-                'name' => 'Keyla Imanda', 'contact' => 'keyla@contoh.id', 'visit_date' => today(), 'adult_qty' => 2, 'child_qty' => 0,
-                'unit_price' => $price, 'total' => 2 * $price, 'payment_method' => 'qris', 'payment_status' => 'paid', 'paid_at' => now(),
-            ]);
-            $demo->forceFill(['ticket_code' => 'KMB-4821', 'order_code' => 'T-0312'])->save();
         }
     }
 }

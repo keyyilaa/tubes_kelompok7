@@ -13,11 +13,13 @@ Peta satelit taman dengan zoom dan geser, titik wahana dan fasilitas, pencarian,
 
 Semua file di bawah ini milik fitur Peta Denah. Silakan ubah sesuai kebutuhan fiturmu.
 Fitur ini tidak mengubah file fondasi maupun file fitur lain.
+Endpoint REST API, tes API, dan koleksi Postman fitur ini ditambahkan di tahap M9–M10 (lihat `docs/api/`).
 
 | File | Gunanya |
 |---|---|
 | `app/Http/Controllers/Admin/MapAdminController.php` | Controller panel admin |
 | `app/Http/Controllers/MapController.php` | Controller halaman pengunjung |
+| `app/Http/Requests/Peta/TitikPetaRequest.php` | Aturan validasi (dipakai website dan API) |
 | `app/Models/MapPoint.php` | Model tabel database |
 | `database/migrations/2026_12_11_000005_create_map_points_table.php` | Struktur tabel |
 | `database/seeders/Fitur/PetaSeeder.php` | Data contoh |
