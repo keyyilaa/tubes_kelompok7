@@ -1,0 +1,14 @@
+{
+	auto_https off
+	frankenphp
+}
+
+# Vercel memberi nomor port lewat environment variable PORT.
+:{$PORT:8080} {
+	root * /app/public
+	encode zstd br gzip
+
+	php_server {
+		try_files {path} index.php
+	}
+}

@@ -23,6 +23,7 @@ Fondasi mencari file milik fitur di folder-folder berikut, jadi tidak ada file f
 | Folder | Dimuat oleh | Gunanya |
 |---|---|---|
 | `routes/fitur/*.php` | `routes/web.php` | URL pengunjung dan admin milik fitur |
+| `routes/fitur/api/*.php` | `routes/api.php` | Endpoint REST API fitur (prefix `/api/v1`) |
 | `app/Providers/Fitur/*.php` | `AppServiceProvider` | Pengaturan fitur (gateway pembayaran, batas permintaan) |
 | `database/seeders/Fitur/*.php` | `DatabaseSeeder` | Data contoh fitur |
 | `resources/views/admin/dashboard/statistik/*.blade.php` | Dashboard admin | Kartu angka di baris atas |
@@ -74,7 +75,7 @@ php artisan migrate:fresh --seed     # membuat ulang tabel + data contoh (data l
 npm run build
 ```
 
-**Akun admin bawaan:** `admin@kemambang.id` / `kemambang123`. Ganti kata sandinya sebelum dipakai sungguhan.
+**Akun bawaan:** admin `admin@kemambang.id` / `kemambang123`, pengunjung (untuk API) `pengunjung@kemambang.id` / `pengunjung123`. Ganti kata sandinya sebelum dipakai sungguhan.
 
 Masalah umum:
 - `SQLSTATE[HY000] [2002]`: MySQL di XAMPP belum dinyalakan.
@@ -100,11 +101,35 @@ Mengaktifkan Midtrans (sandbox):
 
 Catatan: Midtrans Core API tidak punya jalur langsung untuk OVO, DANA, dan LinkAja, jadi ketiganya dibayar lewat **QRIS** (aplikasinya bisa scan QRIS). VA Mandiri memakai *kode perusahaan + kode bayar* (echannel). Pastikan BSI VA sudah aktif di akun Midtrans kamu.
 
-## Tes
+## REST API (M9)
+
+Website Blade tetap berjalan; API ditambahkan sebagai jalur stateless di `/api/v1` dengan token Laravel Sanctum.
+Dua role: **admin** (pengelola) dan **customer** (pengunjung yang mendaftar lewat API).
+
+| Dokumentasi | Isi |
+|---|---|
+| [docs/api/0-fondasi-auth.md](docs/api/0-fondasi-auth.md) | register, login, me, logout |
+| [docs/api/1-penjualan-tiket.md](docs/api/1-penjualan-tiket.md) | pesan tiket, bayar, kode tiket, check-in |
+| [docs/api/2-pelayanan-informasi.md](docs/api/2-pelayanan-informasi.md) | informasi taman, pengumuman |
+| [docs/api/3-keluhan-pelanggan.md](docs/api/3-keluhan-pelanggan.md) | keluhan dan balasan |
+| [docs/api/4-peta-denah.md](docs/api/4-peta-denah.md) | titik peta |
+
+Tiap dokumen memuat method, URL, akses, contoh body, respons sukses, dan respons error.
 
 ```bash
-php artisan test                      # semua tes
+php artisan route:list --path=api
+```
+
+## Pengujian (M10)
+
+```bash
+php artisan test                      # semua tes (website + API)
+php artisan test tests/Feature/Api    # hanya API
 php artisan test --filter=TiketTest   # hanya tes satu fitur
 ```
 
-Tiap fitur membawa file tesnya sendiri di `tests/Feature/`.
+Koleksi Postman per fitur ada di folder `postman/`. Panduan lengkap: [docs/PENGUJIAN-API.md](docs/PENGUJIAN-API.md).
+
+## Deploy (M11)
+
+Vercel (container FrankenPHP) dengan database MySQL Railway. Panduan: [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md).
